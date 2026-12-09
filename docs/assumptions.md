@@ -1,0 +1,16 @@
+# Assumptions register
+
+Assumptions made while writing the retrospective ADRs in [adr/](adr/README.md) on 2026-12-09. Every entry is open until Pedro confirms or refutes it.
+
+| ID | Assumption | Why it was needed | Evidence / source | How to verify | Confidence | Status |
+|---|---|---|---|---|---|---|
+| A-001 | The JSON-lines pack format was replaced mainly because it was not human-readable. | ADR-0001 rationale; no commit message gives the reason. | README.md (Use Cases); commit b153986 | Ask Pedro. | medium | open |
+| A-002 | Minimum supported Python is 3.7 for the dashboard and 3.6 for the CLI scripts; neither is tested. | ADR-0003 consequences; README says 3.6+ while setup_and_run.sh checks 3.7+. | README.md; setup_and_run.sh; scripts/web_gui.py (ThreadingHTTPServer needs 3.7) | Run the tests on 3.6 and 3.7, or ask which floor is intended. | medium | open |
+| A-003 | Hidden files are excluded partly to keep secrets (e.g. .env) out of shareable bundles, not only .git. | ADR-0004 rationale is not stated. | tests/test_web_gui.py (.secret excluded); scripts/export_repo.py | Ask Pedro. | medium | open |
+| A-004 | CRLF line endings do not survive a round trip byte for byte (text handles use default newline translation). | ADR-0002/0008 negative consequences; from reading, not run. | scripts/export_repo.py; scripts/import_repo.py; .nightshift/brief.json upgrade 1 | Add the CRLF fixture from the Nightshift brief to tests/test_roundtrip.py and run it. | medium | open |
+| A-005 | A text file containing a 60-character '=' line or a FILE: header block is mis-split on import. | ADR-0001 negative consequence; from reading, not run. | scripts/import_repo.py (parse_export_file) | Round-trip a file containing those lines. | medium | open |
+| A-006 | Overwriting files on CLI import (no empty-folder check) is intended, and only the GUI guards against it. | ADR-0005; behaviour differs between CLI and GUI. | scripts/import_repo.py; scripts/web_gui.py | Ask Pedro whether the CLI should refuse non-empty folders. | low | open |
+| A-007 | The Tkinter GUI was replaced because of the Tkinter dependency and to match the Loopscope dashboard style. | ADR-0006 rationale; commit 8c890e3 has no message body. | README.md ('no pip or Tkinter dependencies', 'follow Loopscope's dashboard design') | Ask Pedro. | medium | open |
+| A-008 | Any local process being able to obtain the dashboard token via /api/bootstrap is acceptable under a local-only threat model. | ADR-0006 negative consequence; no threat model is written down. | scripts/web_gui.py (do_GET /api/bootstrap) | Ask Pedro, or document the threat model in the README. | low | open |
+| A-009 | The committed .nightshift/ brief (two upgrades, neither done) is still a live plan rather than leftover state. | ADR-0007/0008 cite it as open work. | .nightshift/brief.json; commit 8ff0b58 | Ask Pedro, or check Nightshift's forum for this repo. | low | open |
+| A-010 | parse_export_file's split on 'DIRECTORY: .\n' is a no-op, because export never writes a DIRECTORY block for the root. | Noted while reading ADR-0001's format; harmless today. | scripts/import_repo.py; scripts/export_repo.py | Export any repo and grep the bundle for 'DIRECTORY: .'. | high | open |
